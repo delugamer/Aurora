@@ -10,21 +10,24 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Install dependencies
         run: npm install
 
       - name: Build Windows NSIS installer
         run: npm run build:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
 
       - name: Upload Windows Installer artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
+        if: success()
         with:
           name: Aurora-Studio-Windows-Installer
           path: dist/*.exe
