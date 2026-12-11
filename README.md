@@ -1,4 +1,4 @@
-# Aurura-Studio
+# Aurora-Studio
 
 **FhotoSell** is a web-based image and graphic editing studio built from GitHub, designed for responsive performance, non-destructive editing, and a comfortable, distraction-free workspace.
 
