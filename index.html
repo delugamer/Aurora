@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurora-Studio — UI & Motion Base</title>
+  <style>
+    :root {
+      --bg-app: #1c1e22;
+      --bg-panel: rgba(34, 37, 43, 0.86);
+      --bg-panel-solid: #23262c;
+      --bg-hover: rgba(255, 255, 255, 0.07);
+      --bg-active: rgba(99, 140, 255, 0.2);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-glow: rgba(110, 156, 255, 0.45);
+      --text-main: #e6e9ef;
+      --text-muted: #9aa2b1;
+      --accent: #6e9cff;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      height: 44px;
+      background: var(--bg-panel-solid);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6e9cff, #b27dff);
+      box-shadow: 0 0 12px rgba(110, 156, 255, 0.7);
+      animation: pulseGlow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.15); filter: brightness(1.25); }
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(110, 156, 255, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(110, 156, 255, 0.25);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ui-btn {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-spring), background 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth);
+    }
+
+    .ui-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-glow);
+      transform: translateY(-1px);
+    }
+
+    .ui-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Workspace Layout */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 56px 1fr 270px;
+      min-height: 0;
+      transition: grid-template-columns 0.35s var(--ease-spring);
+    }
+
+    .workspace.panel-collapsed {
+      grid-template-columns: 56px 1fr 0px;
+    }
+
+    /* Left Tool Strip */
+    .toolbar {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 6px;
+      gap: 6px;
+      z-index: 15;
+    }
+
+    .tool-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      display: grid;
+      place-items: center;
+      transition: transform 0.22s var(--ease-spring), color 0.18s, background 0.2s, border-color 0.2s;
+    }
+
+    .tool-btn:hover {
+      color: var(--text-main);
+      background: var(--bg-hover);
+      transform: translateX(2px) scale(1.04);
+    }
+
+    .tool-btn.active {
+      color: #fff;
+      background: var(--bg-active);
+      border-color: var(--border-glow);
+      box-shadow: 0 0 16px rgba(110, 156, 255, 0.2);
+    }
+
+    .tool-btn.active::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      width: 3px;
+      height: 20px;
+      border-radius: 99px;
+      background: var(--accent);
+      animation: slideInIndicator 0.25s var(--ease-spring);
+    }
+
+    @keyframes slideInIndicator {
+      from { transform: scaleY(0.2); opacity: 0; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+
+    /* Center Viewport (UI Showcase Only) */
+    .viewport {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(110, 156, 255, 0.06), transparent 60%),
+        var(--bg-app);
+    }
+
+    .motion-stage {
+      width: min(680px, 86%);
+      padding: 28px;
+      border-radius: 18px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      animation: stageEnter 0.55s var(--ease-spring);
+      transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-smooth);
+    }
+
+    .motion-stage.lifted {
+      transform: translateY(-6px) scale(1.015);
+      box-shadow: 0 30px 75px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(110, 156, 255, 0.25);
+    }
+
+    @keyframes stageEnter {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .stage-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .stage-sub {
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .anim-demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .pill-anim {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.25s var(--ease-spring);
+    }
+
+    .pill-anim:hover {
+      background: rgba(110, 156, 255, 0.16);
+      border-color: var(--border-glow);
+      transform: translateY(-2px);
+    }
+
+    .pill-anim.pop {
+      animation: jellyPop 0.45s var(--ease-spring);
+    }
+
+    @keyframes jellyPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.12, 0.9); }
+      70% { transform: scale(0.96, 1.05); }
+      100% { transform: scale(1); }
+    }
+
+    /* Right Inspector Panel */
+    .inspector {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border-left: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .inspector-inner {
+      width: 270px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      opacity: 1;
+      transition: opacity 0.22s var(--ease-smooth);
+    }
+
+    .workspace.panel-collapsed .inspector-inner {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .layer-item {
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-spring), background 0.2s, border-color 0.2s;
+    }
+
+    .layer-item + .layer-item {
+      margin-top: 6px;
+    }
+
+    .layer-item:hover {
+      background: var(--bg-hover);
+      transform: translateX(-2px);
+    }
+
+    .layer-item.selected {
+      background: var(--bg-active);
+      border-color: var(--border-glow);
+    }
+
+    .status-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Aurora-Studio</span>
+      <span class="badge">Phase 0 • Animated UI Only</span>
+    </div>
+    <div class="top-actions">
+      <button class="ui-btn" id="togglePanelBtn">Toggle Panel</button>
+      <button class="ui-btn" id="toggleStageLiftBtn">Hover/Lift Effect</button>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <aside class="toolbar" aria-label="Tools Preview">
+      <button class="tool-btn active" data-tool="Move (V)" title="Move (V)">V</button>
+      <button class="tool-btn" data-tool="Marquee (M)" title="Marquee (M)">M</button>
+      <button class="tool-btn" data-tool="Lasso (L)" title="Lasso (L)">L</button>
+      <button class="tool-btn" data-tool="Brush (B)" title="Brush (B)">B</button>
+      <button class="tool-btn" data-tool="Eraser (E)" title="Eraser (E)">E</button>
+    </aside>
+
+    <section class="viewport">
+      <div class="motion-stage" id="motionStage">
+        <div class="stage-header">
+          <h1 class="stage-title">Animated UI Foundation</h1>
+          <span class="badge" id="activeToolLabel">Selected: Move (V)</span>
+        </div>
+        <p class="stage-sub">
+          This initial base lets you test smooth transitions, spring hover states, panel sliding,
+          and UI animations. Editing tools, layers, and GPU rendering are intentionally disabled for now.
+        </p>
+
+        <div class="anim-demo-row">
+          <button class="pill-anim" onclick="triggerPop(this)">Spring Pop</button>
+          <button class="pill-anim" onclick="triggerPop(this)">Smooth Glow</button>
+          <button class="pill-anim" onclick="triggerPop(this)">UI Micro-Motion</button>
+        </div>
+
+        <div class="status-note">
+          Mode: <strong>UI Preview Only</strong> — No canvas painting, filters, or file actions enabled yet.
+        </div>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div class="inspector-inner">
+        <div>
+          <div class="section-label">UI Layers Preview</div>
+          <div class="layer-item selected" onclick="selectLayer(this)">
+            <span>Background Shell</span>
+            <span style="color: var(--text-muted);">100%</span>
+          </div>
+          <div class="layer-item" onclick="selectLayer(this)">
+            <span>Motion Overlay</span>
+            <span style="color: var(--text-muted);">85%</span>
+          </div>
+          <div class="layer-item" onclick="selectLayer(this)">
+            <span>Accent Glow</span>
+            <span style="color: var(--text-muted);">60%</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const workspace = document.getElementById("workspace");
+    const togglePanelBtn = document.getElementById("togglePanelBtn");
+    const toggleStageLiftBtn = document.getElementById("toggleStageLiftBtn");
+    const motionStage = document.getElementById("motionStage");
+    const activeToolLabel = document.getElementById("activeToolLabel");
+
+    togglePanelBtn.addEventListener("click", () => {
+      workspace.classList.toggle("panel-collapsed");
+    });
+
+    toggleStageLiftBtn.addEventListener("click", () => {
+      motionStage.classList.toggle("lifted");
+    });
+
+    document.querySelectorAll(".tool-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tool-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeToolLabel.textContent = "Selected: " + btn.dataset.tool;
+      });
+    });
+
+    function triggerPop(el) {
+      el.classList.remove("pop");
+      void el.offsetWidth;
+      el.classList.add("pop");
+    }
+
+    function selectLayer(el) {
+      document.querySelectorAll(".layer-item").forEach((item) => item.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+  </script>
+</body>
+</html>
